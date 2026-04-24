@@ -49,13 +49,13 @@ chmod +x deploy.sh
 After deployment, you'll receive a URL like:
 
 ```
-https://vcf-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
+https://vcf-migration-full-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 Add this to your frontend `.env`:
 
 ```
-VITE_PRICING_PROXY_URL=https://vcf-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
+VITE_PRICING_PROXY_URL=https://vcf-migration-full-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 ## API Usage
@@ -142,20 +142,20 @@ ibmcloud ce project create --name vcf-migration
 ibmcloud ce project select --name vcf-migration
 
 # Create secret for API key (optional)
-ibmcloud ce secret create --name vcf-api-key \
+ibmcloud ce secret create --name vcf-migration-full-api-key \
   --from-literal IBM_CLOUD_API_KEY="your-api-key"
 
 # Deploy from source
-ibmcloud ce app create --name vcf-pricing-proxy \
+ibmcloud ce app create --name vcf-migration-full-pricing-proxy \
   --build-source . \
   --strategy dockerfile \
   --port 8080 \
   --min-scale 0 \
   --max-scale 3 \
-  --env-from-secret vcf-api-key
+  --env-from-secret vcf-migration-full-api-key
 
 # Get URL
-ibmcloud ce app get --name vcf-pricing-proxy --output url
+ibmcloud ce app get --name vcf-migration-full-pricing-proxy --output url
 ```
 
 ## Cost
@@ -180,7 +180,7 @@ This is typically cheaper than Cloud Functions for low-traffic applications.
 Check logs:
 
 ```bash
-ibmcloud ce app logs --name vcf-pricing-proxy
+ibmcloud ce app logs --name vcf-migration-full-pricing-proxy
 ```
 
 ### Application not starting
@@ -188,7 +188,7 @@ ibmcloud ce app logs --name vcf-pricing-proxy
 Check application status:
 
 ```bash
-ibmcloud ce app get --name vcf-pricing-proxy
+ibmcloud ce app get --name vcf-migration-full-pricing-proxy
 ```
 
 ### CORS errors in browser
@@ -211,7 +211,7 @@ curl 'https://your-app-url?refresh=true'
 
 ```bash
 # Redeploy with latest code
-ibmcloud ce app update --name vcf-pricing-proxy --build-source .
+ibmcloud ce app update --name vcf-migration-full-pricing-proxy --build-source .
 ```
 
 ## Migration from Cloud Functions

@@ -1,5 +1,5 @@
 {
-  "name": "vcf-migration-ai-proxy",
+  "name": "vcf-migration-full-ai-proxy",
   "version": "1.0.0",
   "description": "IBM Code Engine proxy for watsonx.ai integration with VCF Migration Tool",
   "main": "index.js",

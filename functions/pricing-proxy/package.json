@@ -1,5 +1,5 @@
 {
-  "name": "vcf-pricing-proxy",
+  "name": "vcf-migration-full-pricing-proxy",
   "version": "2.0.0",
   "description": "IBM Code Engine pricing proxy for VCF Migration app",
   "main": "index.js",

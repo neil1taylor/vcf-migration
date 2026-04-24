@@ -56,13 +56,13 @@ chmod +x deploy.sh
 After deployment, you'll receive a URL like:
 
 ```
-https://vcf-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
+https://vcf-migration-full-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 Add this to your frontend `.env`:
 
 ```
-VITE_PROFILES_PROXY_URL=https://vcf-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
+VITE_PROFILES_PROXY_URL=https://vcf-migration-full-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 ## API Usage
@@ -151,20 +151,20 @@ ibmcloud target -r us-south
 ibmcloud ce project select --name vcf-migration
 
 # Create/update secret
-ibmcloud ce secret create --name vcf-api-key \
+ibmcloud ce secret create --name vcf-migration-full-api-key \
   --from-literal IBM_CLOUD_API_KEY="your-api-key"
 
 # Deploy from source
-ibmcloud ce app create --name vcf-profiles-proxy \
+ibmcloud ce app create --name vcf-migration-full-profiles-proxy \
   --build-source . \
   --strategy dockerfile \
   --port 8080 \
   --min-scale 0 \
   --max-scale 3 \
-  --env-from-secret vcf-api-key
+  --env-from-secret vcf-migration-full-api-key
 
 # Get URL
-ibmcloud ce app get --name vcf-profiles-proxy --output url
+ibmcloud ce app get --name vcf-migration-full-profiles-proxy --output url
 ```
 
 ## Troubleshooting
@@ -181,7 +181,7 @@ ibmcloud iam access-policies
 ### Check logs
 
 ```bash
-ibmcloud ce app logs --name vcf-profiles-proxy
+ibmcloud ce app logs --name vcf-migration-full-profiles-proxy
 ```
 
 ### Stale data

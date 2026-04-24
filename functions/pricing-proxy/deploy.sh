@@ -1,14 +1,14 @@
 #!/bin/bash
 set -e
 
-# VCF Migration Pricing Proxy - Code Engine Deployment Script
+# VCF Migration Full - Pricing Proxy Code Engine Deployment Script
 # Deploys the pricing proxy application to IBM Code Engine
 
-echo "=== VCF Pricing Proxy - Code Engine Deployment ==="
+echo "=== VCF Migration Full - Pricing Proxy Deployment ==="
 echo ""
 
 # Configuration
-APP_NAME="vcf-pricing-proxy"
+APP_NAME="vcf-migration-full-pricing-proxy"
 PROJECT_NAME="${CE_PROJECT_NAME:-vcf-migration}"
 REGION="${IBM_CLOUD_REGION:-us-south}"
 RESOURCE_GROUP="${IBM_CLOUD_RESOURCE_GROUP:-default}"
@@ -78,13 +78,13 @@ create_secret() {
         echo "Creating secret for API key..."
 
         # Delete existing secret if it exists
-        ibmcloud ce secret delete --name vcf-api-key --force 2>/dev/null || true
+        ibmcloud ce secret delete --name vcf-migration-full-api-key --force 2>/dev/null || true
 
         # Create new secret
-        ibmcloud ce secret create --name vcf-api-key \
+        ibmcloud ce secret create --name vcf-migration-full-api-key \
             --from-literal IBM_CLOUD_API_KEY="$IBM_CLOUD_API_KEY"
 
-        echo -e "${GREEN}Secret created: vcf-api-key${NC}"
+        echo -e "${GREEN}Secret created: vcf-migration-full-api-key${NC}"
     else
         echo -e "${YELLOW}Warning: IBM_CLOUD_API_KEY not set. App will return default pricing.${NC}"
     fi
@@ -110,7 +110,7 @@ deploy_app() {
 
     # Add secret reference if API key was provided
     if [ -n "$IBM_CLOUD_API_KEY" ]; then
-        DEPLOY_ARGS+=(--env-from-secret vcf-api-key)
+        DEPLOY_ARGS+=(--env-from-secret vcf-migration-full-api-key)
     fi
 
     # Check if app exists

@@ -424,19 +424,19 @@ ibmcloud login --sso
 ibmcloud target -g <your-resource-group>
 
 # Create a service ID for the AI proxy
-ibmcloud iam service-id-create vcf-ai-proxy \
+ibmcloud iam service-id-create vcf-migration-full-ai-proxy \
   --description "Least-privilege service ID for VCF Migration AI proxy"
 
 # Grant Writer role on watsonx.ai Runtime (Watson Machine Learning)
 # Writer is the minimum role required for text generation and chat inference.
 # Scope to your specific Runtime instance to avoid account-wide access.
-ibmcloud iam service-policy-create vcf-ai-proxy \
+ibmcloud iam service-policy-create vcf-migration-full-ai-proxy \
   --roles Writer \
   --service-name pm-20 \
   --service-instance <your-watsonx-runtime-instance-crn>
 
 # Create an API key for the service ID
-ibmcloud iam service-api-key-create vcf-ai-proxy-key vcf-ai-proxy \
+ibmcloud iam service-api-key-create vcf-migration-full-ai-proxy-key vcf-migration-full-ai-proxy \
   --description "API key for VCF Migration AI proxy" \
   --output json
 ```
@@ -467,7 +467,7 @@ ibmcloud resource service-instances --service-name pm-20 --output json | \
 #      a. Open your project
 #      b. Go to Manage > Access Control
 #      c. Click "Add collaborators" > "Add service IDs"
-#      d. Search for "vcf-ai-proxy" and add it with the Editor role
+#      d. Search for "vcf-migration-full-ai-proxy" and add it with the Editor role
 
 # 6. Find your watsonx.ai project ID (GUID, not name)
 #    Option A: watsonx.ai console → your project → Manage tab
@@ -479,22 +479,22 @@ cd functions/ai-proxy
 npm install
 
 # 8. Create (or select) a Code Engine project
-ibmcloud ce project create --name vcf-migration-ai
+ibmcloud ce project create --name vcf-migration-full-ai
 
-ibmcloud ce app create --name vcf-ai-proxy \
+ibmcloud ce app create --name vcf-migration-full-ai-proxy \
   --source . \
   --env IBM_CLOUD_API_KEY=<api-key-from-step-4> \
   --env WATSONX_PROJECT_ID=<project-guid-from-step-6> \
   --env WATSONX_MODEL_ID=ibm/granite-3-8b-instruct
 
 # If the app already exists, use update instead:
-# ibmcloud ce app update --name vcf-ai-proxy \
+# ibmcloud ce app update --name vcf-migration-full-ai-proxy \
 #   --env IBM_CLOUD_API_KEY=<api-key-from-step-4> \
 #   --env WATSONX_PROJECT_ID=<project-guid-from-step-6> \
 #   --env WATSONX_MODEL_ID=ibm/granite-3-8b-instruct
 
 # 9. Get the proxy URL
-ibmcloud ce app get --name vcf-ai-proxy --output url
+ibmcloud ce app get --name vcf-migration-full-ai-proxy --output url
 
 # 10. Add proxy URL to frontend .env
 VITE_AI_PROXY_URL=<url-from-step-9>
@@ -521,7 +521,7 @@ To deploy the pricing proxy:
 
 ```bash
 # 1. Create API key
-ibmcloud iam api-key-create vcf-pricing-proxy
+ibmcloud iam api-key-create vcf-migration-full-pricing-proxy
 
 # 2. Deploy proxy
 cd functions/pricing-proxy

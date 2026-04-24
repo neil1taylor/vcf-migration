@@ -375,7 +375,7 @@ ibmcloud plugin install code-engine
 ibmcloud ce project create --name vcf-migration
 
 # Build and deploy from source
-ibmcloud ce application create --name vcf-migration \
+ibmcloud ce application create --name vcf-migration-full \
   --build-source . \
   --strategy dockerfile \
   --port 8080 \
@@ -383,7 +383,7 @@ ibmcloud ce application create --name vcf-migration \
   --max-scale 10
 
 # Get the application URL
-ibmcloud ce application get --name vcf-migration --output url
+ibmcloud ce application get --name vcf-migration-full --output url
 ```
 
 To redeploy:
@@ -394,12 +394,12 @@ ibmcloud ce project list
 ibmcloud ce project select --name <project-containing-vcf-migration>
 
 # Then update the app
-ibmcloud ce app update --name vcf-migration --build-source .
+ibmcloud ce app update --name vcf-migration-full --build-source .
 ```
 
 > **Note**: The frontend app and AI proxy are in separate Code Engine projects:
-> - **`vcf-migration`** project contains the `vcf-migration` frontend app
-> - **`vcf-migration-ai`** project contains the `vcf-ai-proxy` app
+> - **`vcf-migration`** project contains the `vcf-migration-full` frontend app
+> - **`vcf-migration-full-ai`** project contains the `vcf-migration-full-ai-proxy` app
 >
 > Use `ibmcloud ce project select --name <project>` to switch between them before running update commands. Use `ibmcloud ce application list` to verify which apps are in the currently selected project.
 
@@ -408,7 +408,7 @@ ibmcloud ce app update --name vcf-migration --build-source .
 ```bash
 # Add custom domain mapping
 ibmcloud ce domainmapping create --name vcf.yourdomain.com \
-  --target-app vcf-migration \
+  --target-app vcf-migration-full \
   --tls-secret your-tls-secret
 ```
 
@@ -525,7 +525,7 @@ The pricing proxy keeps your IBM Cloud API credentials secure server-side while 
 ### Step 1: Create an API Key
 
 ```bash
-ibmcloud iam api-key-create vcf-pricing-proxy \
+ibmcloud iam api-key-create vcf-migration-full-pricing-proxy \
   --description "API key for VCF Migration pricing proxy"
 ```
 
@@ -549,7 +549,7 @@ export IBM_CLOUD_API_KEY="your-api-key-from-step-1"
 The script will output a URL like:
 
 ```bash
-https://vcf-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
+https://vcf-migration-full-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 ### Step 3: Configure the Frontend
@@ -557,8 +557,8 @@ https://vcf-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
 Add the proxy URL to your `.env` file:
 
 ```bash
-VITE_PRICING_PROXY_URL=https://vcf-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
-VITE_PROFILES_PROXY_URL=https://vcf-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
+VITE_PRICING_PROXY_URL=https://vcf-migration-full-pricing-proxy.xxxx.us-south.codeengine.appdomain.cloud
+VITE_PROFILES_PROXY_URL=https://vcf-migration-full-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 ### Step 4: Rebuild and Deploy
@@ -585,21 +585,21 @@ ibmcloud ce project create --name vcf-migration
 ibmcloud ce project select --name vcf-migration
 
 # Create secret for API key (optional)
-ibmcloud ce secret create --name vcf-api-key \
+ibmcloud ce secret create --name vcf-migration-full-api-key \
   --from-literal IBM_CLOUD_API_KEY="your-api-key"
 
 # Deploy the application
 cd functions/pricing-proxy
-ibmcloud ce app create --name vcf-pricing-proxy \
+ibmcloud ce app create --name vcf-migration-full-pricing-proxy \
   --build-source . \
   --strategy dockerfile \
   --port 8080 \
   --min-scale 0 \
   --max-scale 3 \
-  --env-from-secret vcf-api-key
+  --env-from-secret vcf-migration-full-api-key
 
 # Get the URL
-ibmcloud ce app get --name vcf-pricing-proxy --output url
+ibmcloud ce app get --name vcf-migration-full-pricing-proxy --output url
 ```
 
 ### Testing the Proxy
@@ -624,7 +624,7 @@ curl https://your-app-url/health
 To redeploy:
 
 ```bash
-ibmcloud ce app update --name vcf-pricing-proxy --build-source .         
+ibmcloud ce app update --name vcf-migration-full-pricing-proxy --build-source .         
 ```
 
 
@@ -644,7 +644,7 @@ To update the application code:
 ```bash
 # Redeploy with latest code
 cd functions/pricing-proxy
-ibmcloud ce app update --name vcf-pricing-proxy --build-source .
+ibmcloud ce app update --name vcf-migration-full-pricing-proxy --build-source .
 
 # Force refresh cached data
 curl 'https://your-app-url?refresh=true'
@@ -685,7 +685,7 @@ export IBM_CLOUD_API_KEY="your-api-key"
 The script will output a URL like:
 
 ```bash
-https://vcf-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
+https://vcf-migration-full-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 ### Configure the Frontend
@@ -693,7 +693,7 @@ https://vcf-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
 Add the proxy URL to your `.env` file:
 
 ```bash
-VITE_PROFILES_PROXY_URL=https://vcf-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
+VITE_PROFILES_PROXY_URL=https://vcf-migration-full-profiles-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 ### API Usage
@@ -730,11 +730,11 @@ The ai-proxy uses a **service ID API key** for `IBM_CLOUD_API_KEY` (not your per
 
 ```bash
 # Select (or create) the AI proxy project
-ibmcloud ce project select --name vcf-migration-ai
+ibmcloud ce project select --name vcf-migration-full-ai
 
 # Deploy from the ai-proxy source directory
 cd functions/ai-proxy
-ibmcloud ce app create --name vcf-ai-proxy \
+ibmcloud ce app create --name vcf-migration-full-ai-proxy \
   --build-source . \
   --strategy dockerfile \
   --port 8080 \
@@ -745,7 +745,7 @@ ibmcloud ce app create --name vcf-ai-proxy \
   --env ALLOWED_ORIGINS="https://your-frontend-url"
 
 # Get the URL
-ibmcloud ce app get --name vcf-ai-proxy --output url
+ibmcloud ce app get --name vcf-migration-full-ai-proxy --output url
 ```
 
 > **Note**: `ALLOWED_ORIGINS` should be set to your deployed frontend URL. Multiple origins can be comma-separated (e.g., `"https://prod-url,http://localhost:5173"`).
@@ -756,16 +756,16 @@ For code-only updates (no env var changes):
 
 ```bash
 # Select the AI proxy project
-ibmcloud ce project select --name vcf-migration-ai
+ibmcloud ce project select --name vcf-migration-full-ai
 
 # Update from source
-ibmcloud ce app update --name vcf-ai-proxy --build-source functions/ai-proxy
+ibmcloud ce app update --name vcf-migration-full-ai-proxy --build-source functions/ai-proxy
 ```
 
 To update env vars (e.g., change `ALLOWED_ORIGINS`):
 
 ```bash
-ibmcloud ce app update --name vcf-ai-proxy \
+ibmcloud ce app update --name vcf-migration-full-ai-proxy \
   --env ALLOWED_ORIGINS="https://your-new-frontend-url"
 ```
 
@@ -774,7 +774,7 @@ ibmcloud ce app update --name vcf-ai-proxy \
 Add the AI proxy URL to your `.env` file:
 
 ```bash
-VITE_AI_PROXY_URL=https://vcf-ai-proxy.xxxx.us-south.codeengine.appdomain.cloud
+VITE_AI_PROXY_URL=https://vcf-migration-full-ai-proxy.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 Then rebuild and redeploy the frontend.
@@ -800,14 +800,14 @@ The frontend and AI proxy are in separate Code Engine projects. To redeploy both
 
 ```bash
 # 1. Redeploy the AI proxy
-ibmcloud ce project select --name vcf-migration-ai
+ibmcloud ce project select --name vcf-migration-full-ai
 cd functions/ai-proxy
-ibmcloud ce app update --name vcf-ai-proxy --build-source .
+ibmcloud ce app update --name vcf-migration-full-ai-proxy --build-source .
 
 # 2. Redeploy the frontend
 ibmcloud ce project select --name vcf-migration
 cd /path/to/vcf-migration   # project root
-ibmcloud ce app update --name vcf-migration --build-source .
+ibmcloud ce app update --name vcf-migration-full --build-source .
 ```
 
 Use `ibmcloud ce project list` to see available projects and which is currently selected. Use `ibmcloud ce application list` to see apps in the selected project.
@@ -834,7 +834,7 @@ If you don't want to purchase a domain, you can still deploy with these options:
 **Code Engine (Recommended)** — Provides a free IBM-managed subdomain with valid SSL:
 
 ```bash
-https://vcf-migration.xxxx.us-south.codeengine.appdomain.cloud
+https://vcf-migration-full.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 **VPC Floating IP** — Access via IP with self-signed certificate:
@@ -905,19 +905,19 @@ ibmcloud cis domains
 **For Code Engine:**
 ```bash
 # Get your Code Engine app URL first
-ibmcloud ce application get --name vcf-migration --output url
+ibmcloud ce application get --name vcf-migration-full --output url
 
 # Create CNAME record
 ibmcloud cis dns-record-create vcf-migration-tool.com \
   --type CNAME \
   --name www \
-  --content vcf-migration.xxxx.us-south.codeengine.appdomain.cloud
+  --content vcf-migration-full.xxxx.us-south.codeengine.appdomain.cloud
 
 # Create root domain record (CNAME flattening)
 ibmcloud cis dns-record-create vcf-migration-tool.com \
   --type CNAME \
   --name @ \
-  --content vcf-migration.xxxx.us-south.codeengine.appdomain.cloud
+  --content vcf-migration-full.xxxx.us-south.codeengine.appdomain.cloud
 ```
 
 **For VPC VSI:**
@@ -969,11 +969,11 @@ ibmcloud cis tls-settings-update --ssl strict
 # Create domain mapping in Code Engine
 ibmcloud ce domainmapping create \
   --name vcf-migration-tool.com \
-  --target vcf-migration
+  --target vcf-migration-full
 
 ibmcloud ce domainmapping create \
   --name www.vcf-migration-tool.com \
-  --target vcf-migration
+  --target vcf-migration-full
 ```
 
 ### CIS Additional Features

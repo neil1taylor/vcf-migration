@@ -1,14 +1,14 @@
 #!/bin/bash
 set -e
 
-# VCF Migration Profiles Proxy - Code Engine Deployment Script
+# VCF Migration Full - Profiles Proxy Code Engine Deployment Script
 # Deploys the profiles proxy application to IBM Code Engine
 
-echo "=== VCF Profiles Proxy - Code Engine Deployment ==="
+echo "=== VCF Migration Full - Profiles Proxy Deployment ==="
 echo ""
 
 # Configuration
-APP_NAME="vcf-profiles-proxy"
+APP_NAME="vcf-migration-full-profiles-proxy"
 PROJECT_NAME="${CE_PROJECT_NAME:-vcf-migration}"
 REGION="${IBM_CLOUD_REGION:-us-south}"
 
@@ -84,13 +84,13 @@ create_secret() {
         echo "Creating/updating secret for API key..."
 
         # Delete existing secret if it exists
-        ibmcloud ce secret delete --name vcf-api-key --force 2>/dev/null || true
+        ibmcloud ce secret delete --name vcf-migration-full-api-key --force 2>/dev/null || true
 
         # Create new secret
-        ibmcloud ce secret create --name vcf-api-key \
+        ibmcloud ce secret create --name vcf-migration-full-api-key \
             --from-literal IBM_CLOUD_API_KEY="$IBM_CLOUD_API_KEY"
 
-        echo -e "${GREEN}Secret created: vcf-api-key${NC}"
+        echo -e "${GREEN}Secret created: vcf-migration-full-api-key${NC}"
     else
         echo -e "${YELLOW}Warning: IBM_CLOUD_API_KEY not set. Profiles proxy requires an API key.${NC}"
         echo -e "${YELLOW}Set IBM_CLOUD_API_KEY environment variable and run again.${NC}"
@@ -114,7 +114,7 @@ deploy_app() {
         --cpu 0.25
         --memory 0.5G
         --concurrency 100
-        --env-from-secret vcf-api-key
+        --env-from-secret vcf-migration-full-api-key
     )
 
     # Check if app exists

@@ -126,16 +126,16 @@ Do NOT push unless the user explicitly asks.
 ibmcloud target -r us-south -g vcf-migration-rg
 
 # Select the frontend project (same project as profiles/pricing proxies)
-ibmcloud ce project select --name vcf-migration
+ibmcloud ce project select --name vcf-migration-full
 
 # Deploy from source (uses Dockerfile: npm ci → npm run build → nginx)
-ibmcloud ce app update --name vcf-migration --build-source .
+ibmcloud ce app update --name vcf-migration-full --build-source .
 ```
 
 **Note**: The `ibmcloud ce app update` command may report `FAILED` due to a timeout waiting for the new revision, even when the build and deployment actually succeed. If this happens, check the actual app status:
 
 ```bash
-ibmcloud ce app get --name vcf-migration
+ibmcloud ce app get --name vcf-migration-full
 ```
 
 If `Status Summary` says "Application deployed successfully" and `Ready` is `true`, the deployment worked despite the CLI error.
@@ -144,7 +144,7 @@ Then get the URL:
 
 ```bash
 # Get the deployment URL
-ibmcloud ce app get --name vcf-migration --output url
+ibmcloud ce app get --name vcf-migration-full --output url
 ```
 
 #### 3i. Verify deployment
@@ -175,7 +175,7 @@ Both scripts handle:
 - IBM Cloud login (SSO if needed — warn user they may need to interact with the browser)
 - Target region (`us-south`) and resource group
 - Code Engine project creation/selection (`vcf-migration`)
-- Secret creation (`vcf-api-key`)
+- Secret creation (`vcf-migration-full-api-key`)
 - App deployment: port 8080, min-scale 0, max-scale 3, CPU 0.25, memory 0.5G
 - URL retrieval
 
@@ -194,13 +194,13 @@ The ai-proxy has no deploy script. It uses literal env vars (not secrets).
 ```bash
 # Target the correct project (ai-proxy uses a separate CE project)
 ibmcloud target -r us-south
-ibmcloud ce project select --name vcf-migration-ai
+ibmcloud ce project select --name vcf-migration-full-ai
 
 # If project doesn't exist:
-ibmcloud ce project create --name vcf-migration-ai
+ibmcloud ce project create --name vcf-migration-full-ai
 
 # Deploy — provide the service ID API key and watsonx project ID
-ibmcloud ce app create --name vcf-ai-proxy \
+ibmcloud ce app create --name vcf-migration-full-ai-proxy \
   --build-source functions/ai-proxy \
   --strategy dockerfile \
   --port 8080 \
@@ -209,24 +209,24 @@ ibmcloud ce app create --name vcf-ai-proxy \
   --concurrency 100 \
   --env IBM_CLOUD_API_KEY="<service-id-api-key>" \
   --env WATSONX_PROJECT_ID="$WATSONX_PROJECT_ID" \
-  --env ALLOWED_ORIGINS="https://vcf-migration.xxxx.us-south.codeengine.appdomain.cloud"
+  --env ALLOWED_ORIGINS="https://vcf-migration-full.xxxx.us-south.codeengine.appdomain.cloud"
 
 # Get the URL
-ibmcloud ce app get --name vcf-ai-proxy --output url
+ibmcloud ce app get --name vcf-migration-full-ai-proxy --output url
 ```
 
 #### Code-only update (no env var changes):
 
 ```bash
 ibmcloud target -r us-south
-ibmcloud ce project select --name vcf-migration-ai
-ibmcloud ce app update --name vcf-ai-proxy --build-source functions/ai-proxy
+ibmcloud ce project select --name vcf-migration-full-ai
+ibmcloud ce app update --name vcf-migration-full-ai-proxy --build-source functions/ai-proxy
 ```
 
 #### Update env vars (e.g., change ALLOWED_ORIGINS):
 
 ```bash
-ibmcloud ce app update --name vcf-ai-proxy \
+ibmcloud ce app update --name vcf-migration-full-ai-proxy \
   --env ALLOWED_ORIGINS="https://your-frontend-url"
 ```
 
@@ -244,16 +244,16 @@ After each successful deployment:
 
    ```bash
    # Get the frontend URL
-   ibmcloud ce project select --name vcf-migration
-   FRONTEND_URL=$(ibmcloud ce app get --name vcf-migration --output url)
+   ibmcloud ce project select --name vcf-migration-full
+   FRONTEND_URL=$(ibmcloud ce app get --name vcf-migration-full --output url)
 
    # Update ALLOWED_ORIGINS on profiles-proxy and pricing-proxy
-   ibmcloud ce app update --name vcf-profiles-proxy --env ALLOWED_ORIGINS="$FRONTEND_URL"
-   ibmcloud ce app update --name vcf-pricing-proxy --env ALLOWED_ORIGINS="$FRONTEND_URL"
+   ibmcloud ce app update --name vcf-migration-full-profiles-proxy --env ALLOWED_ORIGINS="$FRONTEND_URL"
+   ibmcloud ce app update --name vcf-migration-full-pricing-proxy --env ALLOWED_ORIGINS="$FRONTEND_URL"
 
    # Update ALLOWED_ORIGINS on ai-proxy (separate project)
-   ibmcloud ce project select --name vcf-migration-ai
-   ibmcloud ce app update --name vcf-ai-proxy --env ALLOWED_ORIGINS="$FRONTEND_URL"
+   ibmcloud ce project select --name vcf-migration-full-ai
+   ibmcloud ce app update --name vcf-migration-full-ai-proxy --env ALLOWED_ORIGINS="$FRONTEND_URL"
    ```
 
    Multiple origins can be comma-separated: `ALLOWED_ORIGINS="https://prod-url,http://localhost:5173"`
@@ -281,7 +281,7 @@ VITE_AI_PROXY_URL=https://<ai-url>
 - Do NOT modify any deployment scripts or proxy source code
 - Do NOT store API keys in files — they should only be in environment variables
 - The deploy scripts are interactive due to SSO login — always run in foreground
-- ai-proxy uses a **separate** Code Engine project (`vcf-migration-ai`), not the shared `vcf-migration` project
+- ai-proxy uses a **separate** Code Engine project (`vcf-migration-full-ai`), not the shared `vcf-migration` project
 - Frontend and profiles/pricing proxies share the same CE project (`vcf-migration`)
 - **Fail-fast**: Tests, lint, and build must all pass before committing or deploying the frontend
 - **Version bump is optional**: User can redeploy without bumping (e.g., config-only change)

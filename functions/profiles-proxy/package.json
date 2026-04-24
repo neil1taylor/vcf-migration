@@ -1,5 +1,5 @@
 {
-  "name": "vcf-profiles-proxy",
+  "name": "vcf-migration-full-profiles-proxy",
   "version": "1.0.0",
   "description": "IBM Code Engine profiles proxy for VCF Migration app",
   "main": "index.js",
