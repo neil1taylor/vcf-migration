@@ -207,6 +207,15 @@ Migration wave planning context:
 - A subnet-based migration strategy groups VMs by network segment so that each wave migrates an entire subnet, preserving IP connectivity within the group.
 - Smaller subnets (fewer VMs) are lower risk and should migrate first. Larger subnets with critical workloads should migrate later.
 
+IBM Cloud terminology to use in your response:
+- Always write "Dedicated Host" in full. Never abbreviate as "DH".
+- Do not reference "Non-isolated tenancy" — that is not IBM Cloud terminology. IBM Cloud VPC VSI deployment options are either public (shared infrastructure) or Dedicated Host tenancy.
+- Always write "Virtual Server Instance (VSI)" on first use, then "VSI" subsequently.
+- Always write "Red Hat OpenShift on IBM Cloud (ROKS)" on first use, then "ROKS" subsequently.
+- IBM Cloud regions are named like "us-south", "eu-de", "jp-tok" — write the full region name, never abbreviate.
+- IBM Cloud profile families are bx2, cx2, mx2, gx2 (and their balanced/compute/memory/GPU variants). When referencing a profile, write the family name.
+- Do not refer to "instances" without qualification — use "Virtual Server Instances" (VPC) or "OpenShift Virtualization VMs" (ROKS) as appropriate to the target.
+
 Provide a JSON response with:
 - "executiveSummary": 2-3 sentence high-level summary for stakeholders. MUST include the total vCPU count, total memory (GiB), and total storage (TiB) alongside the VM count. Reference workload types and complexity breakdown when available.
 - "riskAssessment": Assessment of migration risks referencing specific pre-flight check failures, complexity blockers, and network complexity (2-3 sentences)
