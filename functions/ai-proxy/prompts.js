@@ -285,7 +285,15 @@ The user has loaded an RVTools export with the following environment:
       envInfo += '\nBackup products detected in inventory: ' + context.detectedBackupProducts.join(', ');
     }
 
-    envInfo += `\nUser is currently on the "${context.currentPage}" page.`;
+    if (Array.isArray(context.vms) && context.vms.length > 0) {
+      const total = context.vmSummaryTruncated?.totalVMs ?? context.vms.length;
+      const sent = context.vms.length;
+      envInfo += `\n\nPer-VM inventory (${sent}${total !== sent ? ` of ${total} — sampled by memory desc` : ''}):`;
+      envInfo += '\nJSON array follows. Each row is a VM. Tier-4 fields (UUID/IP/MAC/hostname/path) are intentionally absent.\n';
+      envInfo += JSON.stringify(context.vms);
+    }
+
+    envInfo += `\n\nUser is currently on the "${context.currentPage}" page.`;
   }
 
   return `You are a migration planning assistant for VMware Cloud Foundation (VCF) to IBM Cloud migrations. You help users understand their VMware environment and plan migrations to IBM Cloud.
