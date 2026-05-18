@@ -281,6 +281,10 @@ The user has loaded an RVTools export with the following environment:
       envInfo += '\nRisk: ' + context.riskSummary;
     }
 
+    if (Array.isArray(context.detectedBackupProducts) && context.detectedBackupProducts.length > 0) {
+      envInfo += '\nBackup products detected in inventory: ' + context.detectedBackupProducts.join(', ');
+    }
+
     envInfo += `\nUser is currently on the "${context.currentPage}" page.`;
   }
 
