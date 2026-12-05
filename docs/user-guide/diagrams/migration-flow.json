@@ -1,0 +1,137 @@
+{
+ "title": "Migration planning flow in the VCF Migration Planning Tool",
+ "frames": [
+  {
+   "id": "site",
+   "type": "enterprise",
+   "label": "Your VMware environment",
+   "x": 40,
+   "y": 200,
+   "w": 280,
+   "h": 300
+  },
+  {
+   "id": "browser",
+   "type": "public",
+   "label": "Your web browser",
+   "x": 400,
+   "y": 140,
+   "w": 400,
+   "h": 420
+  },
+  {
+   "id": "ibm",
+   "type": "cloud",
+   "label": "IBM Cloud targets (planned, not created)",
+   "x": 880,
+   "y": 140,
+   "w": 360,
+   "h": 420,
+   "color": "#8D8D8D",
+   "muted": true
+  }
+ ],
+ "nodes": [
+  {
+   "id": "admin",
+   "icon": "User",
+   "label": "VMware administrator\nRVTools export (.xlsx)",
+   "x": 130,
+   "y": 240,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "tool",
+   "icon": "Code",
+   "label": "VCF Migration Planning Tool\nruns in your browser",
+   "x": 540,
+   "y": 240,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "out",
+   "icon": "FileStorage",
+   "label": "Reports and exports\nWord, Excel, PDF, PowerPoint,\nBOM, MTV YAML, RackWare CSV",
+   "x": 540,
+   "y": 440,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "roks",
+   "icon": "InstanceGroup",
+   "label": "Red Hat OpenShift on IBM Cloud\n(ROKS) with OpenShift Virtualization",
+   "x": 960,
+   "y": 240
+  },
+  {
+   "id": "vsi",
+   "icon": "VirtualServer",
+   "label": "VPC virtual server\ninstances (VSI)",
+   "x": 960,
+   "y": 440
+  }
+ ],
+ "edges": [
+  {
+   "from": "admin",
+   "to": "tool",
+   "label": "1  upload",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "tool",
+   "to": "out",
+   "label": "3",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     720,
+     264
+    ],
+    [
+     720,
+     464
+    ]
+   ]
+  },
+  {
+   "from": "tool",
+   "to": "roks",
+   "label": "",
+   "exit": "right",
+   "entry": "left",
+   "dashed": true
+  },
+  {
+   "from": "tool",
+   "to": "vsi",
+   "exit": "right",
+   "entry": "left",
+   "dashed": true,
+   "waypoints": [
+    [
+     860,
+     264
+    ],
+    [
+     860,
+     464
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Bold: what the tool does. Grey: the IBM Cloud targets it plans for.",
+  "1  Upload the RVTools export; the file is read in the browser",
+  "2  Review, scope, assess, plan, design the network, estimate cost",
+  "3  Export reports, bills of materials and import files"
+ ],
+ "legend_width": 700,
+ "width": 1280,
+ "height": 960
+}
