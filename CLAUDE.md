@@ -78,7 +78,7 @@ The test fixture (`e2e/fixtures/test-rvtools.xlsx`) contains 3 VMs, 2 hosts, 1 c
 
 Document all changes in CLAUDE.md and README.md. If adding new technologies, update TECHNOLOGIES.md. If changes impact the user, update in-app documentation. Add changes to `src/data/changelog.json`. Only update the version if requested.
 
-User Guide: `docs/USER_GUIDE.md` and in-app at `/user-guide` route (`src/pages/UserGuidePage.tsx`).
+User Guide: `docs/user-guide/` (index at `docs/user-guide/README.md`) and in-app at `/user-guide` route (`src/pages/UserGuidePage.tsx`).
 
 ## Architecture Overview
 

@@ -128,7 +128,7 @@ Navigate to either:
 
 ## User Documentation
 
-For comprehensive step-by-step instructions, see the **[User Guide](docs/USER_GUIDE.md)**.
+For comprehensive step-by-step instructions, see the **[User Guide](docs/user-guide/README.md)**.
 
 The guide covers:
 - Quick start overview
@@ -238,7 +238,7 @@ This section covers development setup, project architecture, and contribution gu
 | Document | Description |
 |----------|-------------|
 | [README.md](README.md) | This file - project overview and getting started |
-| [User Guide](docs/USER_GUIDE.md) | Comprehensive step-by-step usage instructions |
+| [User Guide](docs/user-guide/README.md) | Comprehensive step-by-step usage instructions |
 | [TECHNOLOGIES.md](TECHNOLOGIES.md) | Detailed technology stack documentation |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Production deployment guides for IBM Cloud |
 | [CLAUDE.md](CLAUDE.md) | Development guidelines and architecture reference |
@@ -339,7 +339,8 @@ vcf-migration/
 │   ├── types/                # TypeScript type definitions
 │   └── utils/                # Utility functions
 ├── docs/                     # Documentation files
-│   └── USER_GUIDE.md         # User documentation
+│   ├── USER_GUIDE.md         # Pointer to the user guide
+│   └── user-guide/           # User guide, one page for each task
 ├── scripts/                  # Build and update scripts
 │   ├── convert_vinventory.py # Convert vInventory exports to RVTools format
 │   ├── update-profiles.ts    # Update IBM Cloud profiles

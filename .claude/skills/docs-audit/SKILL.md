@@ -44,7 +44,7 @@ Perform ALL of the checks below, then produce a single summary report. Use paral
 
 ### 5. User Guide alignment
 
-- Read `docs/USER_GUIDE.md` → extract `##` level headings
+- Read `docs/user-guide/README.md` and `docs/user-guide/*.md` → extract the `#` title of each task page
 - Read `src/pages/UserGuidePage.tsx` → extract section headings/IDs from the component
 - **Info** for any major heading present in one but not the other (exact matching not required — look for conceptual alignment)
 
