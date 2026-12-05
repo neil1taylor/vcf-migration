@@ -2,7 +2,13 @@
 import { Grid, Column, Tile, Accordion, AccordionItem, UnorderedList, ListItem, OrderedList, Tag, Link } from '@carbon/react';
 import { ROUTES } from '@/utils/constants';
 import { useNavigate } from 'react-router-dom';
+import curatedRisks from '@/data/curatedMigrationRisks.json';
+import ibmCloudConfig from '@/data/ibmCloudConfig.json';
+import { MIN_DAYS_PER_VM } from '@/services/migration/timelineEstimation';
 import './UserGuidePage.scss';
+
+const { onDemand, reserved1Year, reserved3Year, enterprise } = ibmCloudConfig.discounts;
+const RISK_CATEGORY_COUNT = new Set(curatedRisks.map(risk => risk.category)).size;
 
 export function UserGuidePage() {
   const navigate = useNavigate();
@@ -367,7 +373,7 @@ export function UserGuidePage() {
                     </thead>
                     <tbody>
                       <tr><td>Auto-detected</td><td>Generated from your data (blockers, complexity, cost, OS compatibility, scale, licenses)</td></tr>
-                      <tr><td>Curated defaults</td><td>13 common migration risks across 6 categories</td></tr>
+                      <tr><td>Curated defaults</td><td>{curatedRisks.length} common migration risks across {RISK_CATEGORY_COUNT} categories</td></tr>
                       <tr><td>User-added</td><td>Custom risks you add via &quot;Add Risk&quot;</td></tr>
                     </tbody>
                   </table>
@@ -424,6 +430,7 @@ export function UserGuidePage() {
                 <Tile className="user-guide-page__card">
                   <h4>Customizing the Timeline</h4>
                   <OrderedList>
+                    <ListItem>Wave lengths are estimated from data volume: 500 GB moves each day, with a minimum of {MIN_DAYS_PER_VM} day per VM, rounded up to whole 5-day weeks</ListItem>
                     <ListItem>Adjust phase durations using the number inputs in the phase table (minimum 1 week)</ListItem>
                     <ListItem>Set a start date to calculate projected end dates</ListItem>
                     <ListItem>Click &quot;Reset to Defaults&quot; to restore original durations</ListItem>
@@ -472,7 +479,7 @@ export function UserGuidePage() {
                   <h4>ROKS Migration (OpenShift Virtualization)</h4>
                   <p>Plan migrations to Red Hat OpenShift on IBM Cloud using MTV (Migration Toolkit for Virtualization).</p>
                   <UnorderedList>
-                    <ListItem><strong>Pre-Flight Checks</strong> - VMware Tools, hardware version, snapshots, RDM disks, OS compatibility</ListItem>
+                    <ListItem><strong>Pre-Flight Checks</strong> - VMware Tools, hardware version, snapshots, RDM disks, shared (multi-writer) disks, independent disk mode, OS compatibility</ListItem>
                     <ListItem><strong>OS Compatibility</strong> - Validation against Red Hat certified guest OS matrix</ListItem>
                     <ListItem><strong>Worker Node Sizing</strong> - Bare metal profile selection and capacity planning</ListItem>
                     <ListItem><strong>ODF Storage Planning</strong> - OpenShift Data Foundation sizing with replication factors</ListItem>
@@ -483,7 +490,7 @@ export function UserGuidePage() {
                   <h4>VSI Migration (VPC Virtual Servers)</h4>
                   <p>Plan lift-and-shift migrations to IBM Cloud VPC Virtual Server Instances.</p>
                   <UnorderedList>
-                    <ListItem><strong>Pre-Flight Checks</strong> - Boot disk size (10-250GB), disk count (max 12), memory limits</ListItem>
+                    <ListItem><strong>Pre-Flight Checks</strong> - Boot disk size (10-250GB), disk count (max 12), memory limits, plus old snapshots, RDM disks and shared (multi-writer) disks, which are all blockers</ListItem>
                     <ListItem><strong>Profile Selection</strong> - Automatic mapping to Balanced (bx2), Compute (cx2), or Memory (mx2) families</ListItem>
                     <ListItem><strong>VM-to-Profile Mapping</strong> - Table showing source specs, recommended profile, and cost</ListItem>
                     <ListItem><strong>Custom Profiles</strong> - Override auto-selected profiles or define custom ones</ListItem>
@@ -495,7 +502,7 @@ export function UserGuidePage() {
                   <div className="user-guide-page__status-list">
                     <div className="user-guide-page__status-item">
                       <Tag type="red">Blocker</Tag>
-                      <span>Must be resolved before migration can proceed</span>
+                      <span>Must be resolved before migration can proceed. Shared (multi-writer) disks are a blocker, as are old snapshots, RDM disks and independent disk mode</span>
                     </div>
                     <div className="user-guide-page__status-item">
                       <Tag type="high-contrast">Warning</Tag>
@@ -525,10 +532,10 @@ export function UserGuidePage() {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr><td>Wave 1: Pilot</td><td>Simple, fully supported</td><td>Validation and learning</td></tr>
-                      <tr><td>Wave 2: Quick Wins</td><td>Low complexity</td><td>Build confidence</td></tr>
-                      <tr><td>Wave 3: Standard</td><td>Moderate complexity</td><td>Bulk migration</td></tr>
-                      <tr><td>Wave 4: Complex</td><td>High complexity</td><td>Careful planning required</td></tr>
+                      <tr><td>Wave 1: Pilot</td><td>Complexity score 15 or lower and a fully supported OS</td><td>Validation and learning</td></tr>
+                      <tr><td>Wave 2: Quick Wins</td><td>Score 30 or lower</td><td>Build confidence</td></tr>
+                      <tr><td>Wave 3: Standard</td><td>Score 55 or lower</td><td>Bulk migration</td></tr>
+                      <tr><td>Wave 4: Complex</td><td>Score over 55</td><td>Careful planning required</td></tr>
                       <tr><td>Wave 5: Remediation</td><td>Has blockers</td><td>Fix issues first</td></tr>
                     </tbody>
                   </table>
@@ -553,7 +560,7 @@ export function UserGuidePage() {
                   <h4>Configuration Options</h4>
                   <UnorderedList>
                     <ListItem><strong>Region Selection</strong> - Choose your target IBM Cloud region (pricing varies by region)</ListItem>
-                    <ListItem><strong>Discount Types</strong> - On-Demand (0%), 1-Year Reserved (~20%), 3-Year Reserved (~35%)</ListItem>
+                    <ListItem><strong>Discount Types</strong> - {onDemand.name} ({onDemand.discountPct}%), {reserved1Year.name} ({reserved1Year.discountPct}%), {reserved3Year.name} ({reserved3Year.discountPct}%), {enterprise.name} ({enterprise.discountPct}%)</ListItem>
                     <ListItem><strong>Networking Options</strong> - VPN Gateway, Transit Gateway, Load Balancers, Floating IPs</ListItem>
                   </UnorderedList>
                 </Tile>
@@ -788,27 +795,6 @@ export function UserGuidePage() {
               </div>
             </AccordionItem>
 
-            {/* Keyboard Shortcuts */}
-            <AccordionItem title="Keyboard Shortcuts">
-              <div className="user-guide-page__section">
-                <Tile className="user-guide-page__card">
-                  <h4>Keyboard Shortcuts</h4>
-                  <table className="user-guide-page__table">
-                    <thead>
-                      <tr>
-                        <th>Shortcut</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr><td><code>Escape</code></td><td>Close modals and dialogs</td></tr>
-                      <tr><td><code>Enter</code></td><td>Confirm inline edits</td></tr>
-                      <tr><td><code>Tab</code></td><td>Navigate between form fields</td></tr>
-                    </tbody>
-                  </table>
-                </Tile>
-              </div>
-            </AccordionItem>
 
             {/* Glossary */}
             <AccordionItem title="Glossary">
